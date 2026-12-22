@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; base-uri 'none'; form-action 'none'">
-  <meta name="document-version" content="2">
+  <meta name="document-version" content="3">
   <title>Privacy Policy · MyCofree</title>
   <link rel="stylesheet" href="legal.css">
 </head>
@@ -16,7 +16,7 @@
   </nav>
 
   <h1>MyCofree Privacy Policy</h1>
-  <p class="meta">Version 2 · Effective December 21, 2026</p>
+  <p class="meta">Version 3 · Effective December 22, 2026</p>
 
   <div class="summary">
     <p><strong>In short.</strong> We use your data only to make MyCofree work. We don't sell your data,
@@ -41,6 +41,7 @@
   <ul>
     <li><strong>Sign-up:</strong> name, email and password. Our authentication provider stores the
     password only in hashed form; we cannot see it.</li>
+    <li><strong>Two-step verification:</strong> if you turn on two-step verification (optional), our authentication provider keeps the secret key shared with your authenticator app, and we keep only a hash (an irreversible form) of each recovery code, never the codes themselves. We use them only to confirm it's you when you log in and before sensitive actions, such as changing or resetting your password or deleting your account. The key and the codes are erased when you turn verification off (including by using a recovery code) or delete your account.</li>
     <li><strong>Your financial records:</strong> the expenses, income, income sources, categories,
     cards, instalment purchases, investments, piggy banks, budgets and notes you enter.</li>
     <li><strong>Preferences:</strong> language, theme and app settings, such as how you split your
@@ -52,6 +53,7 @@
   <ul>
     <li><strong>Acceptance record:</strong> when you accept these documents, we keep the version of
     each, the date and time, the platform (web, Windows, etc.) and the app version.</li>
+    <li><strong>Recovery attempts:</strong> when someone tries to log in to your account with a recovery code, we record the date and time of the attempt, only to limit repeated attempts. Attempts older than an hour stop counting and are erased at the next attempt; all of them are erased when a recovery succeeds, when you turn verification off or when you delete your account.</li>
     <li><strong>Technical logs:</strong> our infrastructure providers automatically record access data,
     such as IP address, date and time, and browser or device type, to keep the service secure and
     working.</li>
@@ -135,6 +137,7 @@
   <ul>
     <li><strong>Account and financial records:</strong> for as long as your account exists. When you delete your account in the app, we erase your account and your records at once; email deletion requests are handled within 30 days. Either way, we keep only what the law requires us to keep, and backups follow the timing below.</li>
     <li><strong>Acceptance record:</strong> for as long as your account exists.</li>
+    <li><strong>Two-step verification data:</strong> while it is turned on.</li>
     <li><strong>Technical logs:</strong> for the providers' retention period or the period required by
     law, whichever is longer.</li>
     <li><strong>Messages you send us:</strong> for as long as needed to handle the request.</li>
@@ -145,7 +148,8 @@
   <ul>
     <li>All communication between the app and the servers is encrypted (HTTPS).</li>
     <li>Each account can only read and change its own data, a rule enforced by the database itself.</li>
-    <li>We require strong passwords and sign out your other sessions when you change your password.</li>
+    <li>We require strong passwords, refuse passwords that have appeared in known data leaks (the check uses only part of the password's hash, never the password) and sign out your other sessions when you change your password.</li>
+    <li>You can turn on two-step verification.</li>
   </ul>
   <p>No system is completely immune to failure. If a security incident could bring you significant risk
   or harm, we will tell you and Brazil's National Data Protection Authority (ANPD), as the law
@@ -180,8 +184,7 @@
   teenagers. If you know of an account belonging to a minor, tell us so we can remove it.</p>
 
   <h2 id="changes">11. Changes to this policy</h2>
-  <p>If we change this policy, we will publish the new version on this page with a new number and date,
-  and the app will ask you to read and accept it before continuing.</p>
+  <p>If we change this policy, we will publish the new version on this page with a new number and date. If the change affects your rights or how we use the data you already give us, the app will ask you to read and accept the new version before continuing. If it only clarifies the text or describes an optional feature, which uses data only if you turn it on, we will tell you in the app without asking you to accept again. If you don't agree with a new version, you can delete your account under Settings → Delete account.</p>
 
   <footer>
     <p>Hylia · <a href="mailto:contato@mycofree.com.br">contato@mycofree.com.br</a></p>

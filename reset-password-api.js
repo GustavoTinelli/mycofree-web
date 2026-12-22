@@ -29,9 +29,9 @@ export class ApiError extends Error {
 export const REQUEST_TIMEOUT_MS = 20000;
 
 export function createAuthApi({ url, key, fetch, timeoutMs = REQUEST_TIMEOUT_MS }) {
-  const base = `${url.replace(/\/+$/, '')}/auth/v1`;
+  const root = url.replace(/\/+$/, '');
 
-  async function request(method, path, { accessToken, body } = {}) {
+  async function request(method, path, { accessToken, body, prefix = '/auth/v1' } = {}) {
     const headers = { apikey: key };
     if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
     if (body) headers['Content-Type'] = 'application/json';
@@ -43,7 +43,7 @@ export function createAuthApi({ url, key, fetch, timeoutMs = REQUEST_TIMEOUT_MS 
     try {
       let response;
       try {
-        response = await fetch(base + path, {
+        response = await fetch(root + prefix + path, {
           method,
           headers,
           body: body && JSON.stringify(body),
@@ -57,8 +57,19 @@ export function createAuthApi({ url, key, fetch, timeoutMs = REQUEST_TIMEOUT_MS 
       if (response.status >= 500) throw new ApiError('server');
       // Any 429 is a rate limit, whatever the body says.
       if (response.status === 429) throw new ApiError('over_request_rate_limit');
+      // The code step runs on the recovery session: a 401 there means the
+      // session is gone, whatever the body says.
+      if (response.status === 401 && (prefix !== '/auth/v1' || path.startsWith('/factors/'))) {
+        throw new ApiError('unauthorized');
+      }
       const code = [data && data.error_code, data && data.code]
         .find((c) => typeof c === 'string');
+      // Supabase's leaked-password protection (HaveIBeenPwned) answers
+      // weak_password with "pwned" among the reasons: give it its own text.
+      const reasons = data && data.weak_password && data.weak_password.reasons;
+      if (code === 'weak_password' && Array.isArray(reasons) && reasons.includes('pwned')) {
+        throw new ApiError('password_pwned');
+      }
       throw new ApiError(code === undefined ? 'unknown' : code);
     } finally {
       clearTimeout(timer);
@@ -78,7 +89,30 @@ export function createAuthApi({ url, key, fetch, timeoutMs = REQUEST_TIMEOUT_MS 
       request('PUT', '/user', { accessToken, body: { password } }),
     signOutEverywhere: (accessToken) =>
       request('POST', '/logout?scope=global', { accessToken }),
+    async challengeFactor(accessToken, factorId) {
+      const data = await request('POST', `/factors/${encodeURIComponent(factorId)}/challenge`,
+        { accessToken, body: {} });
+      if (!data || typeof data.id !== 'string') throw new ApiError('unknown');
+      return data.id;
+    },
+    async verifyFactor(accessToken, factorId, challengeId, code) {
+      const data = await request('POST', `/factors/${encodeURIComponent(factorId)}/verify`,
+        { accessToken, body: { challenge_id: challengeId, code } });
+      // The aal2 session's token replaces the recovery one.
+      if (!data || !data.access_token) throw new ApiError('unknown');
+      return data.access_token;
+    },
+    // The mfa-recovery Edge Function (same project, so the CSP allows it).
+    useRecoveryCode: (accessToken, code) =>
+      request('POST', '/mfa-recovery', { accessToken, body: { code }, prefix: '/functions/v1' }),
   };
+}
+
+/** The id of the user's verified authenticator-app factor, or null. */
+export function verifiedTotpFactorId(user) {
+  const factors = user && Array.isArray(user.factors) ? user.factors : [];
+  const factor = factors.find((f) => f && f.factor_type === 'totp' && f.status === 'verified');
+  return factor ? factor.id : null;
 }
 
 export const MESSAGES = {
@@ -86,6 +120,7 @@ export const MESSAGES = {
   server: 'O serviço está indisponível. Tente novamente em instantes.',
   over_request_rate_limit: 'Muitas tentativas. Aguarde alguns minutos e tente novamente.',
   weak_password: 'A senha ainda não atende aos requisitos.',
+  password_pwned: 'Essa senha apareceu em vazamentos de dados de outros sites. Escolha outra.',
   same_password: 'A nova senha deve ser diferente da atual.',
   unconfirmed: 'Não foi possível confirmar a troca. Sua senha pode já ter sido alterada: ' +
     'tente entrar com a nova senha ou envie novamente.',
@@ -95,6 +130,10 @@ export const MESSAGES = {
   failedAfterUnconfirmed: 'Não foi possível concluir esta tentativa. Peça um novo link no aplicativo.',
   maybeChanged: 'Uma tentativa anterior pode ter alterado sua senha: tente entrar com ela.',
   newerLink: 'Você abriu um link mais novo. Para usá-lo, abra-o novamente a partir do email.',
+  mfa_invalid: 'Código inválido.',
+  recovery_rate_limited: 'Muitas tentativas. Tente de novo em uma hora.',
+  session_expired: 'A sessão expirou. Peça um novo link em "Esqueci minha senha" no aplicativo.',
+  mfa_failed: 'Não foi possível verificar o código. Tente novamente.',
   signOutFailed: 'Entre com a nova senha. Outros dispositivos podem continuar conectados: ' +
     'saia neles pelo aplicativo.',
 };
@@ -106,6 +145,10 @@ const RETRY_MESSAGE = {
   unknown: MESSAGES.server,
   over_request_rate_limit: MESSAGES.over_request_rate_limit,
 };
+// The recovery session is gone: only a new link helps.
+const SESSION_GONE = ['unauthorized', 'bad_jwt', 'session_not_found', 'session_expired'];
+// A recovery code is 16 characters of this alphabet, in groups of four.
+const RECOVERY_ALPHABET = /^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{16}$/;
 // The server may have acted even though we got no usable answer.
 const UNKNOWN_OUTCOME = ['network', 'server', 'unknown'];
 
@@ -137,6 +180,52 @@ export function createResetFlow(api) {
         }
         const spent = link.kind === 'token' && (code === 'link_spent' || verifyMayHaveRun);
         return { kind: 'invalid', message: spent ? MESSAGES.spent : null };
+      }
+    },
+
+    /** Resolves to `ok` with the aal2 access token, or `error`. */
+    async verifyCode(accessToken, factorId, code) {
+      const clean = String(code).replace(/\s/g, '');
+      if (!/^\d{6}$/.test(clean)) return { kind: 'error', message: MESSAGES.mfa_invalid };
+      for (let attempt = 0; ; attempt += 1) {
+        try {
+          const challengeId = await api.challengeFactor(accessToken, factorId);
+          return { kind: 'ok', accessToken: await api.verifyFactor(accessToken, factorId, challengeId, clean) };
+        } catch (error) {
+          const { code: c } = error;
+          // A challenge lives a few minutes: a slow typist gets a fresh one.
+          if (c === 'mfa_challenge_expired' && attempt === 0) continue;
+          if (SESSION_GONE.includes(c)) return { kind: 'error', message: MESSAGES.session_expired };
+          if (c === 'mfa_verification_failed' || c === 'mfa_verification_rejected') {
+            return { kind: 'error', message: MESSAGES.mfa_invalid };
+          }
+          return { kind: 'error', message: RETRY_MESSAGE[c] || MESSAGES.mfa_failed };
+        }
+      }
+    },
+
+    /**
+     * Resolves to `ok` (two-step is now off) or `error`. Every call counts
+     * toward the function's 5 per hour, so nothing here retries.
+     */
+    async useRecoveryCode(accessToken, code) {
+      // Every call counts toward the limit: a malformed code is not sent.
+      const clean = String(code).replace(/[\s-]/g, '').toUpperCase();
+      if (!RECOVERY_ALPHABET.test(clean)) return { kind: 'error', message: MESSAGES.mfa_invalid };
+      try {
+        await api.useRecoveryCode(accessToken, code);
+        return { kind: 'ok' };
+      } catch (error) {
+        // 403 no_factor: two-step is already off, so the password can be saved.
+        if (error.code === 'no_factor') return { kind: 'ok' };
+        if (SESSION_GONE.includes(error.code)) {
+          return { kind: 'error', message: MESSAGES.session_expired };
+        }
+        if (error.code === 'invalid_code') return { kind: 'error', message: MESSAGES.mfa_invalid };
+        if (error.code === 'over_request_rate_limit') {
+          return { kind: 'error', message: MESSAGES.recovery_rate_limited };
+        }
+        return { kind: 'error', message: RETRY_MESSAGE[error.code] || MESSAGES.mfa_failed };
       }
     },
 

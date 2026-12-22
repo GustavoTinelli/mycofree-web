@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; base-uri 'none'; form-action 'none'">
-  <meta name="document-version" content="2">
+  <meta name="document-version" content="3">
   <title>Política de Privacidade · MyCofree</title>
   <link rel="stylesheet" href="legal.css">
 </head>
@@ -16,7 +16,7 @@
   </nav>
 
   <h1>Política de Privacidade do MyCofree</h1>
-  <p class="meta">Versão 2 · Em vigor desde 21 de dezembro de 2026</p>
+  <p class="meta">Versão 3 · Em vigor desde 22 de dezembro de 2026</p>
 
   <div class="summary">
     <p><strong>Resumo.</strong> Usamos seus dados só para fazer o MyCofree funcionar. Não vendemos seus
@@ -38,6 +38,7 @@
   <ul>
     <li><strong>Cadastro:</strong> nome, e-mail e senha. A senha é guardada pelo nosso provedor de
     autenticação apenas em forma cifrada (hash); nós não temos acesso a ela.</li>
+    <li><strong>Verificação em duas etapas:</strong> se você ativar a verificação em duas etapas (opcional), o provedor de autenticação guarda a chave secreta compartilhada com o seu app autenticador, e nós guardamos só o hash (uma forma irreversível) de cada código de recuperação, nunca os códigos. Usamos isso só para confirmar que é você ao entrar e antes de ações sensíveis, como trocar ou redefinir a senha e excluir a conta. A chave e os códigos são apagados quando você desativa a verificação (inclusive ao usar um código de recuperação) ou exclui a conta.</li>
     <li><strong>Seus registros financeiros:</strong> gastos, receitas, fontes de renda, categorias,
     cartões, compras parceladas, investimentos, cofrinhos, orçamentos e anotações que você cadastra.</li>
     <li><strong>Preferências:</strong> idioma, tema e configurações do app, como a divisão da sua
@@ -49,6 +50,7 @@
   <ul>
     <li><strong>Registro de aceite:</strong> quando você aceita estes documentos, guardamos a versão de
     cada um, a data e a hora, a plataforma (web, Windows etc.) e a versão do app.</li>
+    <li><strong>Tentativas de recuperação:</strong> quando alguém tenta entrar na sua conta com um código de recuperação, registramos a data e a hora da tentativa, só para limitar tentativas repetidas. Tentativas com mais de uma hora deixam de contar e são apagadas na tentativa seguinte; todas são apagadas quando a recuperação dá certo, quando você desativa a verificação ou quando você exclui a conta.</li>
     <li><strong>Registros técnicos:</strong> nossos fornecedores de infraestrutura registram
     automaticamente dados de acesso, como endereço IP, data e hora e tipo de navegador ou aparelho, para
     manter o serviço seguro e funcionando.</li>
@@ -132,6 +134,7 @@
   <ul>
     <li><strong>Conta e registros financeiros:</strong> enquanto sua conta existir. Quando você exclui a conta no app, apagamos sua conta e seus registros na hora; pedidos de exclusão por e-mail são atendidos em até 30 dias. Em ambos os casos, mantemos só o que a lei nos obrigar a manter, e as cópias de segurança seguem o prazo abaixo.</li>
     <li><strong>Registro de aceite:</strong> enquanto sua conta existir.</li>
+    <li><strong>Dados da verificação em duas etapas:</strong> enquanto ela estiver ativada.</li>
     <li><strong>Registros técnicos:</strong> pelo prazo de retenção dos fornecedores ou pelo prazo
     exigido em lei, o que for maior.</li>
     <li><strong>Mensagens que você nos envia:</strong> pelo tempo necessário para atender o pedido.</li>
@@ -143,7 +146,8 @@
     <li>Toda a comunicação entre o app e os servidores é criptografada (HTTPS).</li>
     <li>Cada conta só consegue ler e alterar os próprios dados, regra aplicada no próprio banco de
     dados.</li>
-    <li>Exigimos senhas fortes e encerramos as outras sessões quando você troca a senha.</li>
+    <li>Exigimos senhas fortes, recusamos senhas que já apareceram em vazamentos conhecidos (a verificação usa só um trecho do hash da senha, nunca a senha) e encerramos as outras sessões quando você troca a senha.</li>
+    <li>Você pode ativar a verificação em duas etapas.</li>
   </ul>
   <p>Nenhum sistema é totalmente imune a falhas. Se acontecer um incidente de segurança que possa trazer
   risco ou dano relevante a você, avisaremos você e a Autoridade Nacional de Proteção de Dados (ANPD),
@@ -179,8 +183,7 @@
   adolescentes. Se você souber de uma conta de menor, avise-nos para que possamos removê-la.</p>
 
   <h2 id="mudancas">11. Mudanças nesta política</h2>
-  <p>Se mudarmos esta política, publicaremos a nova versão nesta página, com novo número e nova data, e
-  o app pedirá que você leia e aceite a nova versão antes de continuar.</p>
+  <p>Se mudarmos esta política, publicaremos a nova versão nesta página, com novo número e nova data. Se a mudança afetar seus direitos ou a forma como usamos os dados que você já nos fornece, o app pedirá que você leia e aceite a nova versão antes de continuar. Se ela só esclarecer o texto ou descrever um recurso opcional, que só passa a usar dados se você o ativar, avisaremos no app, sem pedir novo aceite. Se você não concordar com uma nova versão, pode excluir sua conta em Configurações → Excluir conta.</p>
 
   <footer>
     <p>Hylia · <a href="mailto:contato@mycofree.com.br">contato@mycofree.com.br</a></p>

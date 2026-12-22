@@ -1,8 +1,10 @@
 import { evaluatePassword } from './password-policy.js';
-import { MESSAGES, createAuthApi, createResetFlow, parseLink } from './reset-password-api.js';
+import {
+  MESSAGES, createAuthApi, createResetFlow, parseLink, verifiedTotpFactorId,
+} from './reset-password-api.js';
 
 const $ = (id) => document.getElementById(id);
-const sections = ['loading', 'confirm', 'form', 'invalid', 'done'];
+const sections = ['loading', 'confirm', 'mfa', 'form', 'invalid', 'done'];
 const REQUIREMENTS = ['length', 'lowercase', 'uppercase', 'digit', 'symbol', 'notCommon', 'notPersonal'];
 
 function show(id, { focus = false } = {}) {
@@ -52,6 +54,8 @@ const flow = createResetFlow(createAuthApi({
 
 let accessToken = null;
 let user = null;
+let factorId = null;
+let recoveryMode = false;
 
 function failures() {
   const name = user && user.user_metadata && user.user_metadata.name;
@@ -81,6 +85,63 @@ function showAccount() {
   $('username').value = email;
 }
 
+function setRecoveryMode(on) {
+  recoveryMode = on;
+  $('mfa-label').textContent = on ? 'Código de recuperação' : 'Código do app autenticador';
+  $('mfa-switch').textContent = on ? 'Usar o código do app autenticador' : 'Usar um código de recuperação';
+  $('mfa-code').inputMode = on ? 'text' : 'numeric';
+  const field = $('mfa-code');
+  field.setAttribute('autocomplete', on ? 'off' : 'one-time-code');
+  field.setAttribute('autocapitalize', on ? 'characters' : 'off');
+  if (on) {
+    field.setAttribute('autocorrect', 'off');
+    field.setAttribute('spellcheck', 'false');
+  } else {
+    field.removeAttribute('autocorrect');
+    field.removeAttribute('spellcheck');
+  }
+  field.removeAttribute('aria-invalid');
+  $('mfa-code').value = '';
+  $('mfa-recovery-note').hidden = !on;
+  $('mfa-error').textContent = '';
+}
+
+/** The form, once the session may change the password. */
+function showForm() {
+  showAccount();
+  show('form');
+  $('password').focus();
+}
+
+async function submitCode(event) {
+  event.preventDefault();
+  if (busy) return;
+  busy = true;
+  $('mfa-submit').disabled = true;
+  $('mfa-switch').disabled = true;
+  $('mfa-error').textContent = '';
+  $('mfa-code').removeAttribute('aria-invalid');
+  setStatus('Verificando…');
+  const code = $('mfa-code').value;
+  const result = recoveryMode
+    ? await flow.useRecoveryCode(accessToken, code)
+    : await flow.verifyCode(accessToken, factorId, code);
+  setStatus('');
+  busy = false;
+  $('mfa-submit').disabled = false;
+  $('mfa-switch').disabled = false;
+  if (loadWaitingLink()) return;
+  if (result.kind === 'ok') {
+    if (result.accessToken) accessToken = result.accessToken;
+    factorId = null;
+    showForm();
+    return;
+  }
+  $('mfa-error').textContent = result.message;
+  $('mfa-code').setAttribute('aria-invalid', 'true');
+  $('mfa-code').focus();
+}
+
 /** Opens the form, or explains why it could not. */
 async function start() {
   if (busy) return;
@@ -96,9 +157,14 @@ async function start() {
   if (loadWaitingLink()) return;
   if (result.kind === 'ready') {
     ({ accessToken, user } = result);
-    showAccount();
-    show('form');
-    $('password').focus();
+    factorId = verifiedTotpFactorId(user);
+    if (factorId) {
+      setRecoveryMode(false);
+      show('mfa');
+      $('mfa-code').focus();
+    } else {
+      showForm();
+    }
   } else if (result.kind === 'retry') {
     $('confirm-error').textContent = result.message;
     show('confirm');
@@ -165,6 +231,7 @@ async function submit(event) {
   $('password').type = 'password';
   $('password-confirm').type = 'password';
   accessToken = null;
+  factorId = null;
   user = null;
   link = { kind: 'invalid' };
   showAccount();
@@ -182,6 +249,11 @@ $('show').addEventListener('change', (event) => {
 });
 $('continue').addEventListener('click', start);
 $('reset-form').addEventListener('submit', submit);
+$('mfa-form').addEventListener('submit', submitCode);
+$('mfa-switch').addEventListener('click', () => {
+  setRecoveryMode(!recoveryMode);
+  $('mfa-code').focus();
+});
 
 if (link.kind === 'token') {
   // Wait for a click so email scanners that open links don't use the token.
