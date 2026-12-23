@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; base-uri 'none'; form-action 'none'">
-  <meta name="document-version" content="3">
+  <meta name="document-version" content="4">
   <title>Privacy Policy · MyCofree</title>
   <link rel="stylesheet" href="legal.css">
 </head>
@@ -16,7 +16,7 @@
   </nav>
 
   <h1>MyCofree Privacy Policy</h1>
-  <p class="meta">Version 3 · Effective December 22, 2026</p>
+  <p class="meta">Version 4 · Effective December 23, 2026</p>
 
   <div class="summary">
     <p><strong>In short.</strong> We use your data only to make MyCofree work. We don't sell your data,
@@ -53,6 +53,7 @@
   <ul>
     <li><strong>Acceptance record:</strong> when you accept these documents, we keep the version of
     each, the date and time, the platform (web, Windows, etc.) and the app version.</li>
+    <li><strong>Zelo (optional assistant):</strong> if you turn Zelo on, we keep the date and version of each consent you give and the date of each withdrawal; and, per day, how many messages you sent and how many units of text (tokens) the artificial intelligence service processed, without the content of the messages. The conversation stays only on your device; see section 10.</li>
     <li><strong>Recovery attempts:</strong> when someone tries to log in to your account with a recovery code, we record the date and time of the attempt, only to limit repeated attempts. Attempts older than an hour stop counting and are erased at the next attempt; all of them are erased when a recovery succeeds, when you turn verification off or when you delete your account.</li>
     <li><strong>Technical logs:</strong> our infrastructure providers automatically record access data,
     such as IP address, date and time, and browser or device type, to keep the service secure and
@@ -82,13 +83,24 @@
         <td>Legitimate interest (art. 7, IX), always respecting your rights.</td>
       </tr>
       <tr>
-        <td>Keeping the record that you accepted these documents.</td>
+        <td>Keeping the record that you accepted these documents and, if you use Zelo, the history of your
+        consents and of their withdrawals.</td>
         <td>Regular exercise of rights (art. 7, VI).</td>
       </tr>
       <tr>
         <td>Answering your messages and requests.</td>
         <td>Legitimate interest (art. 7, IX) and, for requests about your data, compliance with a legal
         obligation (art. 7, II).</td>
+      </tr>
+      <tr>
+        <td>Answering your questions in Zelo and preparing the entries you ask for, with the help of
+        artificial intelligence (optional feature).</td>
+        <td>Consent (art. 7, I), which you can withdraw at any time under Settings → Turn Zelo off.</td>
+      </tr>
+      <tr>
+        <td>Counting how many messages you send to Zelo per day and the volume processed, to apply the
+        daily limit, prevent abuse and control costs.</td>
+        <td>Legitimate interest (art. 7, IX).</td>
       </tr>
     </tbody>
   </table>
@@ -124,6 +136,16 @@
         address of visitors.</td>
         <td>United States.</td>
       </tr>
+      <tr>
+        <td>Anthropic</td>
+        <td>Generates Zelo's answers with the Claude artificial intelligence model, only if you turn Zelo
+        on. Receives your message, the latest messages of the conversation and the information Zelo looks
+        up in your records to answer (see section 10). By default, does not use this data to train models
+        and deletes it within 30 days, except content flagged for breaking its usage policies, kept for up
+        to 2 years (and the safety classification scores of that content, for up to 7 years), or what the
+        law requires.</td>
+        <td>United States.</td>
+      </tr>
     </tbody>
   </table>
   <p>We may also share data when the law requires it or when ordered by a competent authority.</p>
@@ -132,12 +154,14 @@
   <p>Some of these providers are outside Brazil, mainly in the United States. These transfers are needed
   to provide the service you signed up for (LGPD art. 33, IX) and follow the contractual data protection
   safeguards these providers offer.</p>
+  <p>The transfer to Anthropic only happens if you turn Zelo on. It is based on your specific and highlighted consent (LGPD art. 33, VIII), given on Zelo's consent screen after we tell you the destination and the purposes, and follows Anthropic's data processing addendum and the contractual data protection safeguards it offers.</p>
 
   <h2 id="retention">6. How long we keep it</h2>
   <ul>
     <li><strong>Account and financial records:</strong> for as long as your account exists. When you delete your account in the app, we erase your account and your records at once; email deletion requests are handled within 30 days. Either way, we keep only what the law requires us to keep, and backups follow the timing below.</li>
     <li><strong>Acceptance record:</strong> for as long as your account exists.</li>
     <li><strong>Two-step verification data:</strong> while it is turned on.</li>
+    <li><strong>Zelo:</strong> the consent history (the date and version of each time you agreed and the date of each withdrawal), until you delete your account, as proof of consent (LGPD art. 8, §2); the daily usage counts, erased automatically after 90 days or when you delete your account. MyCofree does not keep the conversation's messages (see section 10). Anthropic deletes them within 30 days, except content flagged for breaking its usage policies, kept for up to 2 years (and the safety classification scores of that content, for up to 7 years).</li>
     <li><strong>Technical logs:</strong> for the providers' retention period or the period required by
     law, whichever is longer.</li>
     <li><strong>Messages you send us:</strong> for as long as needed to handle the request.</li>
@@ -176,14 +200,24 @@
     <li>your preferences, such as language and theme;</li>
     <li>small markers, such as which notices you have already seen;</li>
     <li>a copy of your records, so the app is faster and works without internet.</li>
+    <li>the conversation with Zelo, if you use it, and where its button sits on the screen.</li>
   </ul>
   <p>Because all of this is needed for the service, we don't ask for consent to this storage. When you log out, the app erases your records from the device; if some changes haven't been sent yet, it asks first. You can also remove everything by clearing the site's data in your browser or uninstalling the app and deleting its data folder on Windows. If you just close the app or the browser without logging out, the copy stays on the device (on Windows, until the app next opens or, with unsent changes, until you next log out). On a shared device, log out when you're done.</p>
 
-  <h2 id="minors">10. Minors</h2>
+  <p>The conversation with Zelo is erased from the device together with your records when you log out, under the same conditions described above. Where the Zelo button sits, whether it is shown and the markers of which notices you have already seen (such as the notice that this policy was updated) are device preferences, like language and theme: they stay only on the device and remain there after you log out.</p>
+
+  <h2 id="zelo">10. Zelo, the artificial intelligence assistant</h2>
+  <p>Zelo is optional and only works after you agree, on its consent screen. To answer, it uses Claude, an artificial intelligence model by Anthropic, a United States company. When you send a message, MyCofree sends Anthropic your message, the latest messages of the conversation and the information Zelo looks up in your records to answer: amounts, dates and descriptions of entries, totals, budgets, goals (target, amount saved and date), names of categories, cards and income sources, and the internal codes of categories and cards, which don't identify you. Today's date and the app's language go with them. MyCofree does not send your account name, e-mail or password; don't write in the conversation anything you don't want to send.</p>
+  <p>By default, Anthropic does not use data it receives through its API to train models and deletes it within 30 days, except content flagged for breaking its usage policies, kept for up to 2 years (and the safety classification scores of that content, for up to 7 years), or what the law requires. The transfer to the United States is based on your consent (section 5).</p>
+  <p>Zelo only reads your data and never saves anything by itself: when you ask it to record an expense or income, it shows a proposal, and the app saves it only if you tap Confirm. The answers are generated by artificial intelligence and may contain mistakes; check important numbers in the app. Zelo gives general guidance and does not recommend specific financial products.</p>
+  <p>MyCofree does not keep the conversation's messages. The conversation stays only on your device and is erased when you tap Clear conversation, when you turn Zelo off or when you log out (under the same conditions as your records; see section 9). We keep only the consent history (the date and version of each time you agreed and the date of each withdrawal), until you delete your account, as proof of consent (LGPD art. 8, §2), and, to apply the daily limit, prevent abuse and control costs, the daily counts of messages sent and of the volume processed, without the content, erased automatically after 90 days. We also add up the volume processed per month across the whole service, a total for all users with no personal data. Where the Zelo button sits and whether it is shown stay only on the device, as preferences.</p>
+  <p>You can turn Zelo off at any time under Settings → Turn Zelo off: your consent is withdrawn (we keep the date of the withdrawal) and the conversation is erased from this device. To use Zelo again, you will need to agree again. Deleting your account erases the consent history and the usage counts.</p>
+
+  <h2 id="minors">11. Minors</h2>
   <p>MyCofree is for people aged 18 and over. We don't knowingly collect data from children or
   teenagers. If you know of an account belonging to a minor, tell us so we can remove it.</p>
 
-  <h2 id="changes">11. Changes to this policy</h2>
+  <h2 id="changes">12. Changes to this policy</h2>
   <p>If we change this policy, we will publish the new version on this page with a new number and date. If the change affects your rights or how we use the data you already give us, the app will ask you to read and accept the new version before continuing. If it only clarifies the text or describes an optional feature, which uses data only if you turn it on, we will tell you in the app without asking you to accept again. If you don't agree with a new version, you can delete your account under Settings → Delete account.</p>
 
   <footer>
